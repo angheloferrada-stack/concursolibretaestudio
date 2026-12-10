@@ -2,53 +2,70 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F2F2F7">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#D6E4F0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Huilén · Libreta de estudio</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--bg:#F2F2F7;--card:#fff;--ink:#1C1C1E;--sub:#8E8E93;--line:#E5E5EA;--accent:#C2410C;--accent-soft:#FFEDD5;--radius:16px}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1C1C1E;--ink:#F2F2F7;--sub:#98989F;--line:#2C2C2E;--accent:#FB923C;--accent-soft:#3a2312}}
+:root{--ocean:#D6E4F0;--bgland:#E9ECEF;--land:#F8F8F5;--has:#FDBA74;--hover:#EDEDE8;--hasHover:#FB923C;--sel:#EA7A2F;--edge:#fff;
+--bg:#F2F2F7;--card:#fff;--ink:#1C1C1E;--sub:#8E8E93;--line:#E5E5EA;--accent:#C2410C;--accent-soft:#FFEDD5}
+@media (prefers-color-scheme:dark){:root{--ocean:#0B1220;--bgland:#1A1D24;--land:#2C2E35;--has:#9A4A1B;--hover:#383A43;--hasHover:#B85A22;--sel:#D9682A;--edge:#0B1220;
+--bg:#000;--card:#1C1C1E;--ink:#F2F2F7;--sub:#98989F;--line:#2C2C2E;--accent:#FB923C;--accent-soft:#3a2312}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
-body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:calc(10px + env(safe-area-inset-top)) 16px 8px}
-.top{display:flex;align-items:center;justify-content:space-between;min-height:34px}
-h1{font-size:32px;font-weight:700;letter-spacing:-.5px;margin:4px 0 8px}
-.pill{border:0;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:14px;padding:7px 14px;border-radius:99px;cursor:pointer}
-.back{border:0;background:none;color:var(--accent);font-size:17px;cursor:pointer;padding:6px 0}
-.search{width:100%;border:0;background:rgba(120,120,128,.14);color:var(--ink);font-size:17px;padding:9px 12px;border-radius:10px;outline:none}
-main{padding:8px 16px}
-.group{background:var(--card);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
-.group-title{font-size:13px;text-transform:uppercase;color:var(--sub);margin:18px 16px 6px;letter-spacing:.3px}
-.row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer}
-.row:last-child{border-bottom:0}
-.row:active{background:var(--line)}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ocean);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;background:var(--ocean)}
+.bg{fill:var(--bgland);stroke:var(--edge);stroke-width:.6px;vector-effect:non-scaling-stroke}
+.c,.z{fill:var(--land);stroke:var(--edge);stroke-width:.9px;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .2s,opacity .35s}
+.c:hover,.z:hover{fill:var(--hover)}
+.c.has,.z.has{fill:var(--has)}.c.has:hover,.z.has:hover{fill:var(--hasHover)}
+.c.sel,.z.sel{fill:var(--sel)}
+.c.off{opacity:.3}.z.off{opacity:.45}.c.hide{opacity:0;pointer-events:none}
+.hit{fill:transparent;stroke:none;cursor:pointer}
+.lbl{pointer-events:none;font-weight:600;font-size:calc(12px * var(--k,1));fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--land);stroke-width:calc(3px * var(--k,1));stroke-linejoin:round}
+.badge{pointer-events:none}
+.badge circle{fill:var(--accent);stroke:#fff;stroke-width:calc(1.5px * var(--k,1))}
+.badge text{fill:#fff;font-weight:700;font-size:calc(11px * var(--k,1));text-anchor:middle;dominant-baseline:central}
+.bar{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
+.bar>*{pointer-events:auto}
+.glass{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 2px 12px rgba(0,0,0,.12)}
+.round{width:40px;height:40px;border-radius:50%;border:0;font-size:26px;line-height:1;color:var(--accent);cursor:pointer;padding:0 0 3px}
+.chip{flex:1;min-width:0;text-align:center;font-weight:600;font-size:15px;padding:10px 14px;border-radius:99px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{border:0;color:var(--accent);font-weight:600;font-size:14px;padding:11px 16px;border-radius:99px;cursor:pointer}
+#panel{position:fixed;z-index:15;left:0;right:0;bottom:0;height:42vh;background:var(--bg);border-radius:22px 22px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;transition:height .3s ease}
+#panel.full{height:84vh}
+.grab{padding:9px 0 5px;cursor:pointer;flex:none}.grab::after{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
+#pc{overflow:auto;padding:4px 16px calc(24px + env(safe-area-inset-bottom));flex:1;-webkit-overflow-scrolling:touch}
+@media (min-width:900px){
+ #panel{left:12px;top:64px;bottom:12px;right:auto;width:400px;height:auto!important;border-radius:20px}
+ .grab{display:none}#pc{padding-top:16px}
+ .bar{padding-left:424px}
+}
+h1{font-size:28px;margin:0;letter-spacing:-.5px}.sub{color:var(--sub);margin:2px 0 12px}
+.search{width:100%;border:0;background:rgba(120,120,128,.14);color:var(--ink);font-size:17px;padding:10px 12px;border-radius:10px;outline:none;margin-bottom:6px}
+.group-title{font-size:13px;text-transform:uppercase;color:var(--sub);margin:16px 12px 6px;letter-spacing:.3px}
+.group{background:var(--card);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}.row:active{background:var(--line)}
 .row .t{font-size:17px;font-weight:500}.row .s{font-size:14px;color:var(--sub);margin-top:2px}
-.row .go{margin-left:auto;color:var(--sub)}
+.row .go{margin-left:auto;color:var(--sub);white-space:nowrap}
 .flag{font-size:26px;width:34px;text-align:center}
-.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:16px}
-.card h3{margin:0 0 8px;font-size:15px;color:var(--sub);text-transform:uppercase;letter-spacing:.3px;font-weight:600}
+.hero{padding:2px 2px 12px}.hero .h{font-size:26px;font-weight:700;letter-spacing:-.4px}.hero .s{color:var(--sub);margin-top:2px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:13px;color:var(--sub);text-transform:uppercase;letter-spacing:.3px;font-weight:600}
 .card p{margin:0;line-height:1.5;white-space:pre-wrap}
-.hero{padding:6px 2px 14px}.hero .h{font-size:30px;font-weight:700;letter-spacing:-.5px}.hero .s{color:var(--sub);margin-top:2px}
-.media{margin-bottom:14px}.media .mt{font-size:15px;font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
-.media video,.media audio{width:100%;border-radius:12px;background:#000}.media audio{background:none}
-.media img{width:100%;border-radius:12px;display:block}
+.media{margin-bottom:12px}.media .mt{font-size:15px;font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.media video,.media audio{width:100%;border-radius:12px;background:#000}.media audio{background:none}.media img{width:100%;border-radius:12px;display:block}
 .tag{font-size:12px;background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:99px;margin-left:6px;font-weight:600}
 .x{border:0;background:none;color:#FF3B30;font-size:14px;cursor:pointer}
-.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .btn{border:0;background:var(--accent);color:#fff;font-weight:600;font-size:15px;padding:12px 8px;border-radius:12px;cursor:pointer}
-.btn.ghost{background:var(--accent-soft);color:var(--accent)}.btn.full{width:100%;font-size:17px;padding:14px}
-.empty{text-align:center;color:var(--sub);padding:40px 20px}
-#map{height:calc(100vh - 190px);min-height:340px;border-radius:var(--radius);overflow:hidden}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
-nav a{flex:1;text-align:center;text-decoration:none;color:var(--sub);font-size:11px;font-weight:500;padding:4px}
-nav a .i{display:block;font-size:24px;line-height:28px}nav a.on{color:var(--accent)}
+.btn.ghost{background:var(--accent-soft);color:var(--accent)}.btn.full{width:100%;font-size:16px;padding:13px;margin-bottom:6px}
+.empty{text-align:center;color:var(--sub);padding:28px 16px}
+.banner{background:var(--accent-soft);color:var(--accent);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;display:none;align-items:flex-end;justify-content:center}
 .sheet-bg.open{display:flex}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));animation:up .25s ease}
@@ -58,39 +75,30 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 4px 4px;text-tra
 input,select,textarea{width:100%;font:inherit;font-size:17px;border:0;background:var(--card);color:var(--ink);padding:12px;border-radius:12px;outline:none}
 textarea{min-height:90px;resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1C1C1E;color:#fff;padding:10px 18px;border-radius:99px;font-size:15px;z-index:99;opacity:0;pointer-events:none;transition:.25s}
+.toast{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);background:#1C1C1E;color:#fff;padding:10px 18px;border-radius:99px;font-size:15px;z-index:99;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
 .toast.show{opacity:1}
-.banner{background:var(--accent-soft);color:var(--accent);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
-.leaflet-popup-content b{font-size:15px}.leaflet-popup-content a{color:#C2410C;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
-<header>
-  <div class="top"><button class="back" id="backBtn" style="visibility:hidden">‹ Atrás</button><button class="pill" id="adminBtn">Admin</button></div>
-  <h1 id="title">Bailes</h1>
-  <input class="search" id="search" type="search" placeholder="Buscar baile, país o zona">
-</header>
-<main id="view"></main>
-<nav>
-  <a href="#/" id="tabList"><span class="i">📖</span>Bailes</a>
-  <a href="#/map" id="tabMap"><span class="i">🗺️</span>Mapa</a>
-</nav>
+<svg id="map" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+<div class="bar">
+  <button class="round glass" id="backBtn" style="visibility:hidden" aria-label="Atrás">‹</button>
+  <div class="chip glass" id="crumb">Libreta de estudio</div>
+  <button class="pill glass" id="adminBtn">Admin</button>
+</div>
+<aside id="panel"><div class="grab" id="grab"></div><div id="pc"></div></aside>
 <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="mapdata.js"></script>
 <script>
-/* ---------- Países: bandera + centro del mapa ---------- */
-const COUNTRIES = {
-  "Chile":["🇨🇱",-33.4,-70.6],"Bolivia":["🇧🇴",-16.5,-68.1],"Perú":["🇵🇪",-12.0,-77.0],"Argentina":["🇦🇷",-34.6,-58.4],
-  "México":["🇲🇽",19.4,-99.1],"Colombia":["🇨🇴",4.7,-74.1],"Ecuador":["🇪🇨",-0.2,-78.5],"Venezuela":["🇻🇪",10.5,-66.9],
-  "Paraguay":["🇵🇾",-25.3,-57.6],"Uruguay":["🇺🇾",-34.9,-56.2],"Brasil":["🇧🇷",-15.8,-47.9],"Cuba":["🇨🇺",23.1,-82.4],
-  "España":["🇪🇸",40.4,-3.7],"Panamá":["🇵🇦",9.0,-79.5],"Costa Rica":["🇨🇷",9.9,-84.1],"Guatemala":["🇬🇹",14.6,-90.5],
-  "República Dominicana":["🇩🇴",18.5,-69.9],"Otro":["🌎",0,-60]
-};
-const flag = c => (COUNTRIES[c]||["🌎"])[0];
+const M = window.MAPDATA;
+const COUNTRIES = Object.keys(M.countries);
+const flag = c => (M.countries[c]||{}).flag || "🌎";
+const zonesOf = c => (M.zones[c]||{}).list || null;
+const ZNOUN = {"Chile":"zona","México":"estado"};
 
 /* ---------- Datos: Supabase o modo demo ---------- */
 const cfg = window.SUPABASE_CONFIG || {};
@@ -98,21 +106,13 @@ const live = cfg.url && cfg.anonKey && !cfg.url.includes("TU-PROYECTO");
 const sb = live ? supabase.createClient(cfg.url, cfg.anonKey) : null;
 const BUCKET = "media";
 let dances = [], media = [], isAdmin = sessionStorage.getItem("admin")==="1";
-
-const DEMO = {
-  dances:[
-    {id:"d1",name:"Cueca",cuadro:"Chile",subtype:"Cueca nortina",country:"Chile",region:"Norte",lat:-20.2,lng:-70.1,description:"Baile nacional de Chile. Representa el cortejo entre el huaso y la china.",lyrics:"",translation:""},
-    {id:"d2",name:"Morenada",cuadro:"Bolivia",subtype:"",country:"Bolivia",region:"Oruro",lat:-17.97,lng:-67.1,description:"Baile del Carnaval de Oruro que evoca a los esclavos en las minas de Potosí.",lyrics:"",translation:""},
-    {id:"d3",name:"Jarabe tapatío",cuadro:"México",subtype:"",country:"México",region:"Jalisco",lat:20.67,lng:-103.35,description:"Baile tradicional mexicano de cortejo, conocido como baile nacional de México.",lyrics:"",translation:""}
-  ], media:[]
-};
-
+const DEMO = { dances:[
+  {id:"d1",name:"Cueca",cuadro:"Chile",subtype:"Cueca nortina",country:"Chile",region:"Norte",description:"Baile nacional de Chile. Representa el cortejo entre el huaso y la china.",lyrics:"",translation:""},
+  {id:"d2",name:"Morenada",cuadro:"Bolivia",subtype:"",country:"Bolivia",region:"Oruro",description:"Baile del Carnaval de Oruro.",lyrics:"",translation:""},
+  {id:"d3",name:"Jarabe tapatío",cuadro:"México",subtype:"",country:"México",region:"Jalisco",description:"Baile tradicional mexicano de cortejo.",lyrics:"",translation:""}], media:[] };
 async function load(){
   if(!live){ dances=DEMO.dances; media=DEMO.media; return; }
-  const [d,m] = await Promise.all([
-    sb.from("dances").select("*").order("country").order("name"),
-    sb.from("media").select("*").order("created_at")
-  ]);
+  const [d,m] = await Promise.all([ sb.from("dances").select("*").order("name"), sb.from("media").select("*").order("created_at") ]);
   if(d.error){toast("Error cargando: "+d.error.message);return}
   dances=d.data||[]; media=m.data||[];
 }
@@ -120,54 +120,156 @@ async function load(){
 /* ---------- Utilidades ---------- */
 const $ = s=>document.querySelector(s);
 const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2600)}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2400)}
 function openSheet(html){$("#sheet").innerHTML=html;$("#sheetBg").classList.add("open")}
 function closeSheet(){$("#sheetBg").classList.remove("open")}
 $("#sheetBg").addEventListener("click",e=>{if(e.target.id==="sheetBg")closeSheet()});
 window.closeSheet=closeSheet;
 const uid=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random());
+const inCountry=c=>dances.filter(d=>d.country===c);
+const inZone=(c,z)=>dances.filter(d=>d.country===c&&d.region===z);
+const plural=(n,a,b)=>`${n} ${n===1?a:b}`;
 
-/* ---------- Vistas ---------- */
-let map=null;
-function setHeader({title,back,search}){
-  $("#title").textContent=title;
-  $("#backBtn").style.visibility=back?"visible":"hidden";
-  $("#search").style.display=search?"block":"none";
-  $("#adminBtn").textContent=isAdmin?"Admin ✓":"Admin";
+/* ---------- Mapa dibujado ---------- */
+const svg=$("#map");
+svg.innerHTML=`<path class="bg" d="${M.bg}"/><g id="cs">${COUNTRIES.map(n=>`<path class="c" data-c="${esc(n)}" d="${M.countries[n].d}"/>`).join("")}</g><g id="zs"></g><g id="ls"></g>`;
+const cEls={}; svg.querySelectorAll(".c").forEach(p=>cEls[p.dataset.c]=p);
+const bboxUnion=(bs)=>bs.reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])],[1e9,1e9,-1e9,-1e9]);
+const HOME=bboxUnion(["México","Chile","Argentina","Colombia","Brasil","Cuba"].map(n=>M.countries[n].bbox));
+let vb={x:0,y:0,w:2000,h:1000}, anim=0, S={country:null,zone:null,dance:null}, full=false;
+function apply(){svg.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);svg.style.setProperty("--k",vb.w/innerWidth)}
+const wide=()=>innerWidth>=900;
+function insets(){
+  const H=innerHeight;
+  if(wide())return{l:424,t:70,r:12,b:12};
+  return{l:0,t:68,r:0,b:(full?.84:.42)*H+8};
 }
-function viewList(){
-  setHeader({title:"Bailes",search:true});
-  const q=($("#search").value||"").toLowerCase().trim();
-  const list=dances.filter(d=>!q||[d.name,d.country,d.region,d.cuadro,d.subtype].join(" ").toLowerCase().includes(q));
-  let h=!live?`<div class="banner">Modo demo: conecta Supabase en config.js para guardar de verdad.</div>`:"";
-  if(isAdmin) h+=`<button class="btn full" onclick="formDance()" style="margin-bottom:8px">＋ Agregar baile</button>`;
-  if(!list.length) h+=`<div class="empty">Aún no hay bailes${q?" que coincidan":""}.</div>`;
-  const byCountry={};list.forEach(d=>(byCountry[d.country]=byCountry[d.country]||[]).push(d));
-  Object.keys(byCountry).sort().forEach(c=>{
-    h+=`<div class="group-title">${flag(c)} ${esc(c)}</div><div class="group">`;
-    byCountry[c].forEach(d=>{
-      h+=`<div class="row" onclick="location.hash='#/dance/${d.id}'"><div><div class="t">${esc(d.name)}</div><div class="s">${esc([d.subtype,d.region].filter(Boolean).join(" · ")||d.cuadro||"")}</div></div><span class="go">›</span></div>`;
+function fitBox(b,pad=.14){
+  const W=innerWidth,H=innerHeight,I=insets(),aw=W-I.l-I.r,ah=H-I.t-I.b;
+  const bw=Math.max(b[2]-b[0],4),bh=Math.max(b[3]-b[1],4);
+  const s=Math.min(aw/(bw*(1+pad*2)),ah/(bh*(1+pad*2)));
+  const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;
+  return{x:cx-(I.l+aw/2)/s,y:cy-(I.t+ah/2)/s,w:W/s,h:H/s};
+}
+function animateTo(t,ms=700){
+  cancelAnimationFrame(anim);const f={...vb},t0=performance.now();
+  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+  (function step(now){const k=Math.min(1,(now-t0)/ms),e=ease(k);
+    vb={x:f.x+(t.x-f.x)*e,y:f.y+(t.y-f.y)*e,w:f.w+(t.w-f.w)*e,h:f.h+(t.h-f.h)*e};apply();
+    if(k<1)anim=requestAnimationFrame(step)})(t0);
+}
+function currentBox(){
+  if(S.country){
+    const zs=zonesOf(S.country);
+    if(S.zone&&zs){const z=zs.find(x=>x.name===S.zone);if(z)return z.b}
+    return M.countries[S.country].bbox;
+  }
+  return HOME;
+}
+function fit(instant){const t=fitBox(currentBox());if(instant){vb=t;apply()}else animateTo(t)}
+
+/* gestos: arrastrar, pellizcar, rueda */
+const ptrs=new Map();let drag={moved:false,sx:0,sy:0};
+svg.addEventListener("pointerdown",e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1){drag={moved:false,sx:e.clientX,sy:e.clientY}}cancelAnimationFrame(anim)});
+window.addEventListener("pointermove",e=>{
+  const p=ptrs.get(e.pointerId);if(!p)return;const n={x:e.clientX,y:e.clientY};
+  if(ptrs.size===1){
+    if(Math.hypot(n.x-drag.sx,n.y-drag.sy)>6)drag.moved=true;
+    if(drag.moved){const s=innerWidth/vb.w;vb.x-=(n.x-p.x)/s;vb.y-=(n.y-p.y)/s;apply()}
+  }else if(ptrs.size===2){
+    const o=[...ptrs.entries()].find(([id])=>id!==e.pointerId)[1];
+    zoomAt((n.x+o.x)/2,(n.y+o.y)/2,Math.hypot(p.x-o.x,p.y-o.y)/Math.max(1,Math.hypot(n.x-o.x,n.y-o.y)));drag.moved=true;
+  }
+  ptrs.set(e.pointerId,n);
+});
+const up=e=>ptrs.delete(e.pointerId);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
+function zoomAt(px,py,f){const s=innerWidth/vb.w,nw=Math.min(2400,Math.max(6,vb.w*f)),nf=nw/vb.w;
+  vb.x+=(px/s)*(1-nf);vb.y+=(py/s)*(1-nf);vb.w=nw;vb.h*=nf;apply()}
+svg.addEventListener("wheel",e=>{e.preventDefault();cancelAnimationFrame(anim);zoomAt(e.clientX,e.clientY,Math.exp(e.deltaY*.0015))},{passive:false});
+svg.addEventListener("click",e=>{
+  if(drag.moved){drag.moved=false;return}
+  const t=e.target.closest("[data-c],[data-z]");if(!t)return;
+  if(t.dataset.z)go({country:S.country,zone:t.dataset.z});
+  else go({country:t.dataset.c});
+});
+
+/* ---------- Dibujo según el estado ---------- */
+function drawMap(){
+  const zs=S.country?zonesOf(S.country):null;
+  for(const n of COUNTRIES){
+    const el=cEls[n],has=inCountry(n).length>0;
+    el.classList.toggle("has",has);
+    el.classList.toggle("sel",S.country===n&&!zs);
+    el.classList.toggle("hide",S.country===n&&!!zs);
+    el.classList.toggle("off",!!S.country&&S.country!==n);
+  }
+  let zh="",lh="";
+  if(zs){
+    zs.forEach(z=>{
+      const has=inZone(S.country,z.name).length>0,sel=S.zone===z.name,off=S.zone&&!sel;
+      zh+=`<path class="z ${has?"has":""} ${sel?"sel":""} ${off?"off":""}" data-z="${esc(z.name)}" d="${z.d}"/>`;
+      if(z.label)zh+=`<circle class="hit" data-z="${esc(z.name)}" cx="${z.label[0]}" cy="${z.label[1]}" r="${Math.max(z.b[2]-z.b[0],z.b[3]-z.b[1])}"/>`;
+      if(S.country==="Chile"||has){
+        const cx=z.label?z.label[0]:(z.b[0]+z.b[2])/2, cy=z.label?z.label[1]:(z.b[1]+z.b[3])/2;
+        lh+=`<text class="lbl" x="${cx}" y="${cy}">${esc(z.name)}</text>`;
+      }
     });
-    h+="</div>";
-  });
-  $("#view").innerHTML=h;
+  }else if(!S.country){
+    for(const n of COUNTRIES){const c=inCountry(n).length;if(!c)continue;const b=M.countries[n].bbox;
+      lh+=`<g class="badge"><circle cx="${(b[0]+b[2])/2}" cy="${(b[1]+b[3])/2}" r="${11*vb.w/innerWidth}" style="r:calc(11px * var(--k,1))"/><text x="${(b[0]+b[2])/2}" y="${(b[1]+b[3])/2}">${c}</text></g>`}
+  }
+  $("#zs").innerHTML=zh;$("#ls").innerHTML=lh;
 }
-function viewMap(){
-  setHeader({title:"Mapa",search:false});
-  $("#view").innerHTML=`<div id="map"></div>`;
-  if(map){map.remove();map=null}
-  map=L.map("map",{zoomControl:true}).setView([-15,-65],3);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
-  dances.forEach(d=>{
-    const c=COUNTRIES[d.country]||COUNTRIES["Otro"];
-    const lat=d.lat??c[1], lng=d.lng??c[2];
-    const icon=L.divIcon({html:`<div style="font-size:30px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))">${c[0]}</div>`,className:"",iconSize:[34,34],iconAnchor:[17,17]});
-    L.marker([lat,lng],{icon}).addTo(map).bindPopup(`<b>${esc(d.name)}</b><br>${esc([d.region,d.country].filter(Boolean).join(", "))}<br><a onclick="location.hash='#/dance/${d.id}'">Ver baile ›</a>`);
-  });
-  setTimeout(()=>map.invalidateSize(),50);
+
+/* ---------- Panel ---------- */
+const pc=$("#pc");
+function crumb(){
+  const p=[];if(S.country)p.push(flag(S.country)+" "+S.country);if(S.zone)p.push(S.zone);
+  const d=dances.find(x=>x.id===S.dance);if(d)p.push(d.name);
+  return p.length?p.join(" › "):"Libreta de estudio";
+}
+function danceRows(list){
+  if(!list.length)return `<div class="empty">Aún no hay bailes aquí.${isAdmin?"":"<br>Entra como admin para agregar el primero."}</div>`;
+  const by={};list.forEach(d=>(by[d.cuadro||"Bailes"]=by[d.cuadro||"Bailes"]||[]).push(d));
+  return Object.keys(by).sort().map(c=>`<div class="group-title">${esc(c)}</div><div class="group">${by[c].map(d=>
+    `<div class="row" data-act="dance" data-v="${d.id}"><div><div class="t">${esc(d.name)}</div><div class="s">${esc([d.subtype,d.region].filter(Boolean).join(" · "))}</div></div><span class="go">›</span></div>`).join("")}</div>`).join("");
+}
+const addBtn=()=>isAdmin?`<button class="btn full" data-act="add">＋ Agregar baile</button>`:"";
+function panelWorld(){
+  const q=(window._q||"").toLowerCase().trim();
+  let h=`<h1>Huilén</h1><div class="sub">Bailes del conjunto · toca un país en el mapa</div>`;
+  if(!live)h+=`<div class="banner">Modo demo: conecta Supabase en config.js para guardar de verdad.</div>`;
+  h+=`<input class="search" id="q" type="search" placeholder="Buscar baile o país" value="${esc(window._q||"")}">`;
+  h+=addBtn();
+  if(q){
+    const r=dances.filter(d=>[d.name,d.country,d.region,d.cuadro,d.subtype].join(" ").toLowerCase().includes(q));
+    h+=r.length?`<div class="group" style="margin-top:10px">${r.map(d=>`<div class="row" data-act="dance" data-v="${d.id}"><span class="flag">${flag(d.country)}</span><div><div class="t">${esc(d.name)}</div><div class="s">${esc([d.country,d.region].filter(Boolean).join(" · "))}</div></div><span class="go">›</span></div>`).join("")}</div>`:`<div class="empty">Nada coincide con “${esc(q)}”.</div>`;
+  }else{
+    const cs=COUNTRIES.filter(c=>inCountry(c).length);
+    h+=cs.length?`<div class="group-title">Países con bailes</div><div class="group">${cs.map(c=>`<div class="row" data-act="country" data-v="${esc(c)}"><span class="flag">${flag(c)}</span><div><div class="t">${esc(c)}</div></div><span class="go">${plural(inCountry(c).length,"baile","bailes")} ›</span></div>`).join("")}</div>`:`<div class="empty">Todavía no hay bailes.</div>`;
+  }
+  return h;
+}
+function panelCountry(){
+  const c=S.country,zs=zonesOf(c),list=inCountry(c);
+  let h=`<div class="hero"><div class="h">${flag(c)} ${esc(c)}</div><div class="s">${plural(list.length,"baile","bailes")}</div></div>${addBtn()}`;
+  if(zs){
+    const noun=ZNOUN[c]||"zona";
+    h+=`<div class="group-title">Elige ${noun==="estado"?"un":"una"} ${noun} en el mapa</div><div class="group">`;
+    const show=c==="Chile"?zs:zs.filter(z=>inZone(c,z.name).length);
+    h+=show.length?show.map(z=>`<div class="row" data-act="zone" data-v="${esc(z.name)}"><div><div class="t">${esc(z.name)}</div></div><span class="go">${plural(inZone(c,z.name).length,"baile","bailes")} ›</span></div>`).join(""):`<div class="empty">Sin bailes aún.</div>`;
+    h+=`</div>`;
+    const loose=list.filter(d=>!zs.some(z=>z.name===d.region));
+    if(loose.length)h+=`<div class="group-title" style="margin-top:20px">Sin ${noun} asignado</div>`+danceRows(loose);
+  }else h+=danceRows(list);
+  return h;
+}
+function panelZone(){
+  const list=inZone(S.country,S.zone);
+  return `<div class="hero"><div class="h">${esc(S.zone)}</div><div class="s">${flag(S.country)} ${esc(S.country)} · ${plural(list.length,"baile","bailes")}</div></div>${addBtn()}${danceRows(list)}`;
 }
 function mediaBlock(m){
-  const del=isAdmin?`<button class="x" onclick="delMedia('${m.id}')">Quitar</button>`:"";
+  const del=isAdmin?`<button class="x" data-act="delmedia" data-v="${m.id}">Quitar</button>`:"";
   const tag=m.kind==="video"&&m.category?`<span class="tag">${m.category==="presentacion"?"Presentación":"Ensayo"}</span>`:"";
   const title=`<div class="mt"><span>${esc(m.title||({video:"Video",audio:"Audio",photo:"Foto",link:"Link"})[m.kind])}${tag}</span>${del}</div>`;
   let body="";
@@ -177,81 +279,112 @@ function mediaBlock(m){
   else body=`<a href="${esc(m.url)}" target="_blank" rel="noopener" style="color:var(--accent)">${esc(m.url)}</a>`;
   return `<div class="media">${title}${body}</div>`;
 }
-function viewDance(id){
-  const d=dances.find(x=>x.id===id);
-  if(!d){location.hash="#/";return}
-  setHeader({title:"",back:true,search:false});
-  const ms=media.filter(m=>m.dance_id===id);
+function panelDance(){
+  const d=dances.find(x=>x.id===S.dance);if(!d)return "";
+  const ms=media.filter(m=>m.dance_id===d.id);
   const sec=(t,v)=>v?`<div class="card"><h3>${t}</h3><p>${esc(v)}</p></div>`:"";
   const group=(t,k)=>{const a=ms.filter(m=>k.includes(m.kind));return a.length?`<div class="card"><h3>${t}</h3>${a.map(mediaBlock).join("")}</div>`:""};
-  let h=`<div class="hero"><div class="h">${flag(d.country)} ${esc(d.name)}</div><div class="s">${esc([d.subtype,d.region,d.country].filter(Boolean).join(" · "))}</div></div>`;
+  let h=`<div class="hero"><div class="h">${esc(d.name)}</div><div class="s">${esc([d.cuadro,d.subtype,d.region,d.country].filter(Boolean).join(" · "))}</div></div>`;
   h+=sec("Descripción",d.description)+group("Videos",["video"])+group("Audios",["audio"])+group("Fotos",["photo"])+group("Links",["link"])+sec("Letra",d.lyrics)+sec("Traducción",d.translation);
   if(!ms.length&&!isAdmin)h+=`<div class="empty">Todavía no hay videos, audios ni fotos.</div>`;
   if(isAdmin)h+=`<div class="card"><h3>Admin</h3><div class="btns">
-    <button class="btn" onclick="formUpload('${id}','video')">🎬 Video</button>
-    <button class="btn" onclick="formUpload('${id}','audio')">🎵 Audio</button>
-    <button class="btn" onclick="formUpload('${id}','photo')">📷 Foto</button></div>
-    <div class="two"><button class="btn ghost" onclick="formUpload('${id}','link')">🔗 Link</button>
-    <button class="btn ghost" onclick="formDance('${id}')">✏️ Editar</button></div>
-    <button class="x" style="margin-top:14px" onclick="delDance('${id}')">Eliminar baile</button></div>`;
-  $("#view").innerHTML=h;
+    <button class="btn" data-act="up" data-v="video">🎬 Video</button><button class="btn" data-act="up" data-v="audio">🎵 Audio</button><button class="btn" data-act="up" data-v="photo">📷 Foto</button></div>
+    <div class="two"><button class="btn ghost" data-act="up" data-v="link">🔗 Link</button><button class="btn ghost" data-act="edit">✏️ Editar</button></div>
+    <button class="x" style="margin-top:14px" data-act="deldance">Eliminar baile</button></div>`;
+  return h;
 }
+function render(){
+  const keepQ=document.activeElement&&document.activeElement.id==="q";
+  pc.innerHTML=S.dance?panelDance():S.zone?panelZone():S.country?panelCountry():panelWorld();
+  if(!keepQ)pc.scrollTop=0;
+  $("#crumb").textContent=crumb();
+  $("#backBtn").style.visibility=S.country?"visible":"hidden";
+  $("#adminBtn").textContent=isAdmin?"Admin ✓":"Admin";
+  $("#panel").classList.toggle("full",full);
+  drawMap();
+  const q=$("#q");if(q){q.oninput=()=>{window._q=q.value;const pos=q.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(pos,pos)}}
+}
+function go(ns,opts={}){
+  S={country:null,zone:null,dance:null,...ns};
+  full=!!S.dance||(S.country&&!zonesOf(S.country))&&false;
+  if(S.dance)full=true; else if(S.zone||(S.country&&!zonesOf(S.country)))full=false;
+  render();fit(opts.instant);
+}
+$("#grab").onclick=()=>{full=!full;render();fit()};
+$("#backBtn").onclick=()=>{
+  if(S.dance){const d=dances.find(x=>x.id===S.dance);const zs=d&&zonesOf(d.country);
+    go(zs&&zs.some(z=>z.name===d.region)?{country:d.country,zone:d.region}:{country:d.country}); return}
+  if(S.zone)go({country:S.country}); else go({});
+};
+pc.addEventListener("click",e=>{
+  const t=e.target.closest("[data-act]");if(!t)return;const v=t.dataset.v;
+  switch(t.dataset.act){
+    case"country":go({country:v});break;
+    case"zone":go({country:S.country,zone:v});break;
+    case"dance":{const d=dances.find(x=>x.id===v);S.dance=v;
+      const zs=zonesOf(d.country);go({country:d.country,zone:zs&&zs.some(z=>z.name===d.region)?d.region:null,dance:v});break}
+    case"add":formDance();break;
+    case"edit":formDance(S.dance);break;
+    case"up":formUpload(S.dance,v);break;
+    case"delmedia":delMedia(v);break;
+    case"deldance":delDance(S.dance);break;
+  }
+});
 
 /* ---------- Formularios (admin) ---------- */
-function countryOptions(sel){return Object.keys(COUNTRIES).map(c=>`<option ${c===sel?"selected":""}>${c}</option>`).join("")}
+window.regionBox=(c,val)=>{
+  const zs=zonesOf(c),box=$("#f_regbox");
+  box.innerHTML=zs?`<label>${ZNOUN[c]==="estado"?"Estado":"Zona"}</label><select id="f_region"><option value="">— Sin asignar —</option>${zs.map(z=>`<option ${z.name===val?"selected":""}>${esc(z.name)}</option>`).join("")}</select>`
+    :`<label>Región o localidad (opcional)</label><input id="f_region" value="${esc(val)}" placeholder="Ej: Oruro">`;
+};
 window.formDance=(id)=>{
-  const d=dances.find(x=>x.id===id)||{};
+  const d=dances.find(x=>x.id===id)||{country:S.country||COUNTRIES[0],region:S.zone||""};
   openSheet(`<h2>${id?"Editar baile":"Agregar baile"}</h2>
   <label>Nombre del baile</label><input id="f_name" value="${esc(d.name)}">
-  <label>Cuadro</label><input id="f_cuadro" value="${esc(d.cuadro)}" placeholder="Ej: Chile, Bolivia…">
+  <label>Cuadro</label><input id="f_cuadro" value="${esc(d.cuadro)}" placeholder="Ej: Tobas">
   <label>Subtipo (opcional)</label><input id="f_sub" value="${esc(d.subtype)}">
-  <label>País</label><select id="f_country">${countryOptions(d.country||"Chile")}</select>
-  <label>Región o zona</label><input id="f_region" value="${esc(d.region)}">
-  <label>Ubicación en el mapa</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-    <input id="f_lat" type="number" step="any" placeholder="Latitud (auto)" value="${d.lat??""}">
-    <input id="f_lng" type="number" step="any" placeholder="Longitud (auto)" value="${d.lng??""}"></div>
+  <label>País</label><select id="f_country" onchange="regionBox(this.value,'')">${COUNTRIES.map(c=>`<option ${c===d.country?"selected":""}>${esc(c)}</option>`).join("")}</select>
+  <div id="f_regbox"></div>
   <label>Descripción</label><textarea id="f_desc">${esc(d.description)}</textarea>
   <label>Letra (opcional)</label><textarea id="f_lyrics">${esc(d.lyrics)}</textarea>
   <label>Traducción (opcional)</label><textarea id="f_trans">${esc(d.translation)}</textarea>
   <div class="two"><button class="btn ghost" onclick="closeSheet()">Cancelar</button><button class="btn" onclick="saveDance('${id||""}')">Guardar</button></div>`);
+  regionBox(d.country,d.region||"");
 };
 window.saveDance=async(id)=>{
-  const name=$("#f_name").value.trim(); if(!name)return toast("Falta el nombre");
-  const country=$("#f_country").value, c=COUNTRIES[country];
-  const lat=parseFloat($("#f_lat").value), lng=parseFloat($("#f_lng").value);
-  const row={name,cuadro:$("#f_cuadro").value.trim(),subtype:$("#f_sub").value.trim(),country,region:$("#f_region").value.trim(),
-    lat:isNaN(lat)?c[1]:lat,lng:isNaN(lng)?c[2]:lng,description:$("#f_desc").value,lyrics:$("#f_lyrics").value,translation:$("#f_trans").value};
-  if(id){ if(live){const{error}=await sb.from("dances").update(row).eq("id",id);if(error)return toast(error.message)} Object.assign(dances.find(x=>x.id===id),row); }
-  else { row.id=uid(); if(live){const{error}=await sb.from("dances").insert(row);if(error)return toast(error.message)} dances.push(row); }
-  closeSheet(); toast("Guardado ✓"); route();
+  const name=$("#f_name").value.trim();if(!name)return toast("Falta el nombre");
+  const row={name,cuadro:$("#f_cuadro").value.trim(),subtype:$("#f_sub").value.trim(),country:$("#f_country").value,region:$("#f_region").value.trim(),
+    description:$("#f_desc").value,lyrics:$("#f_lyrics").value,translation:$("#f_trans").value};
+  if(id){if(live){const{error}=await sb.from("dances").update(row).eq("id",id);if(error)return toast(error.message)}Object.assign(dances.find(x=>x.id===id),row)}
+  else{row.id=uid();if(live){const{error}=await sb.from("dances").insert(row);if(error)return toast(error.message)}dances.push(row)}
+  closeSheet();toast("Guardado ✓");
+  const zs=zonesOf(row.country);go({country:row.country,zone:zs&&zs.some(z=>z.name===row.region)?row.region:null,dance:id?S.dance:row.id});
 };
 window.delDance=async(id)=>{
   if(!confirm("¿Eliminar este baile y sus archivos?"))return;
   const files=media.filter(m=>m.dance_id===id&&m.path).map(m=>m.path);
-  if(live){ if(files.length)await sb.storage.from(BUCKET).remove(files); const{error}=await sb.from("dances").delete().eq("id",id); if(error)return toast(error.message)}
-  dances=dances.filter(x=>x.id!==id); media=media.filter(m=>m.dance_id!==id);
-  toast("Baile eliminado"); location.hash="#/";
+  if(live){if(files.length)await sb.storage.from(BUCKET).remove(files);const{error}=await sb.from("dances").delete().eq("id",id);if(error)return toast(error.message)}
+  const d=dances.find(x=>x.id===id);dances=dances.filter(x=>x.id!==id);media=media.filter(m=>m.dance_id!==id);
+  toast("Baile eliminado");go({country:d.country,zone:S.zone});
 };
 window.formUpload=(danceId,kind)=>{
   const names={video:"video",audio:"audio",photo:"foto",link:"link"};
-  const input=kind==="link"?`<label>Link (YouTube, Drive…)</label><input id="u_url" placeholder="https://">`
-    :`<label>Archivo</label><input id="u_file" type="file" accept="${kind}/*">`;
+  const input=kind==="link"?`<label>Link (YouTube, Drive…)</label><input id="u_url" placeholder="https://">`:`<label>Archivo</label><input id="u_file" type="file" accept="${kind}/*">`;
   const cat=kind==="video"?`<label>Tipo de video</label><select id="u_cat"><option value="ensayo">Video de ensayo</option><option value="presentacion">Video de presentación</option></select>`:"";
   openSheet(`<h2>Subir ${names[kind]}</h2>${input}<label>Título (opcional)</label><input id="u_title" placeholder="Ej: Zapateo, Coreografía 2">${cat}
   <div class="two"><button class="btn ghost" onclick="closeSheet()">Cancelar</button><button class="btn" id="u_go" onclick="doUpload('${danceId}','${kind}')">Subir</button></div>`);
 };
-function resizeImage(file,max=1600){return new Promise(res=>{
-  const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));
+function resizeImage(file,max=1600){return new Promise(res=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));
   const c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
   c.toBlob(b=>res(b||file),"image/jpeg",.82)};img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
 window.doUpload=async(danceId,kind)=>{
-  const btn=$("#u_go"), title=$("#u_title").value.trim();
+  const btn=$("#u_go"),title=$("#u_title").value.trim();
   const row={id:uid(),dance_id:danceId,kind,title,category:kind==="video"?$("#u_cat").value:null,url:"",path:null};
   btn.disabled=true;btn.textContent="Subiendo…";
   try{
     if(kind==="link"){row.url=$("#u_url").value.trim();if(!row.url)throw new Error("Pega un link")}
     else{
-      let f=$("#u_file").files[0]; if(!f)throw new Error("Elige un archivo");
+      let f=$("#u_file").files[0];if(!f)throw new Error("Elige un archivo");
       if(f.size>500*1024*1024)throw new Error("Máximo 500 MB");
       if(kind==="photo")f=await resizeImage(f);
       if(live){
@@ -260,52 +393,37 @@ window.doUpload=async(danceId,kind)=>{
         const{error}=await sb.storage.from(BUCKET).upload(row.path,f,{contentType:f.type||undefined,upsert:false});
         if(error)throw error;
         row.url=sb.storage.from(BUCKET).getPublicUrl(row.path).data.publicUrl;
-      } else row.url=URL.createObjectURL(f);
+      }else row.url=URL.createObjectURL(f);
     }
     if(live){const{error}=await sb.from("media").insert(row);if(error)throw error}
-    media.push(row);closeSheet();toast("Subido ✓");route();
+    media.push(row);closeSheet();toast("Subido ✓");render();
   }catch(e){toast(e.message||"Error al subir");btn.disabled=false;btn.textContent="Subir"}
 };
 window.delMedia=async(id)=>{
-  const m=media.find(x=>x.id===id); if(!m||!confirm("¿Quitar este archivo?"))return;
-  if(live){ if(m.path)await sb.storage.from(BUCKET).remove([m.path]); await sb.from("media").delete().eq("id",id)}
-  media=media.filter(x=>x.id!==id);route();
+  const m=media.find(x=>x.id===id);if(!m||!confirm("¿Quitar este archivo?"))return;
+  if(live){if(m.path)await sb.storage.from(BUCKET).remove([m.path]);await sb.from("media").delete().eq("id",id)}
+  media=media.filter(x=>x.id!==id);render();
 };
 
 /* ---------- Admin ---------- */
 $("#adminBtn").onclick=()=>{
-  if(isAdmin){ if(confirm("¿Salir del modo admin?")){isAdmin=false;sessionStorage.removeItem("admin");route()} return }
+  if(isAdmin){if(confirm("¿Salir del modo admin?")){isAdmin=false;sessionStorage.removeItem("admin");render()}return}
   openSheet(`<h2>Ingreso admin</h2><p style="color:var(--sub);margin:0 0 4px">Solo para quienes pueden subir y editar bailes.</p>
   <label>Código</label><input id="a_code" type="password" autocomplete="off">
   <div class="two"><button class="btn ghost" onclick="closeSheet()">Cancelar</button><button class="btn" onclick="loginAdmin()">Entrar</button></div>`);
 };
 window.loginAdmin=async()=>{
-  const code=$("#a_code").value; let ok=false;
-  if(live){const{data,error}=await sb.rpc("check_admin",{code});ok=!error&&data===true}
-  else ok=code==="huilen";
+  const code=$("#a_code").value;let ok=false;
+  if(live){const{data,error}=await sb.rpc("check_admin",{code});ok=!error&&data===true}else ok=code==="huilen";
   if(!ok)return toast("Código incorrecto");
-  isAdmin=true;sessionStorage.setItem("admin","1");closeSheet();toast("Modo admin ✓");route();
+  isAdmin=true;sessionStorage.setItem("admin","1");closeSheet();toast("Modo admin ✓");render();
 };
 
-/* ---------- Router ---------- */
-function route(){
-  const h=location.hash||"#/";
-  $("#tabList").classList.toggle("on",h==="#/"||h.startsWith("#/dance"));
-  $("#tabMap").classList.toggle("on",h==="#/map");
-  if(h==="#/map")viewMap();
-  else if(h.startsWith("#/dance/"))viewDance(h.split("/")[2]);
-  else viewList();
-  window.scrollTo(0,0);
-}
-$("#backBtn").onclick=()=>history.back();
-$("#search").addEventListener("input",()=>{ if((location.hash||"#/")==="#/")viewList()});
-window.addEventListener("hashchange",route);
-
+/* ---------- Inicio ---------- */
+addEventListener("resize",()=>fit(true));
 (async()=>{
-  await load(); route();
-  if(live){ // tiempo real: si otro admin sube algo, se ve al instante
-    sb.channel("libreta").on("postgres_changes",{event:"*",schema:"public"},async()=>{await load();if(!document.querySelector("#sheetBg.open"))route()}).subscribe();
-  }
+  fit(true);await load();render();
+  if(live){sb.channel("libreta").on("postgres_changes",{event:"*",schema:"public"},async()=>{await load();if(!$("#sheetBg").classList.contains("open"))render()}).subscribe()}
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 </script>

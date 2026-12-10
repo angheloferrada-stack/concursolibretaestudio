@@ -3,7 +3,7 @@
 PWA de bailes del conjunto folclórico Huilén. Hecha con **Supabase** (base de datos + Storage + Realtime).
 
 - **Bailes** agrupados por país, con buscador.
-- **Mapa** con un pin por baile (Leaflet + OpenStreetMap).
+- **Mapa dibujado** con zoom por país: México por estados, Chile en Norte / Centro / Sur / Rapa Nui, el resto lista sus bailes directo.
 - **Videos, audios y fotos** guardados en Supabase Storage; links de YouTube/Drive también.
 - **Rol admin** (código) para agregar, editar y subir archivos. Sin cuentas de usuario.
 - **Tiempo real**: si un admin sube algo, todos lo ven al instante.
