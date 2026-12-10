@@ -1,0 +1,13 @@
+{
+  "name": "Huilén · Libreta de estudio",
+  "short_name": "Huilén",
+  "description": "Libreta de estudio de bailes del conjunto folclórico Huilén",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F2F7",
+  "theme_color": "#F2F2F7",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
